@@ -1,3 +1,4 @@
+
 name: Build Noor AlQuran APK
 
 on:
@@ -8,19 +9,21 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract project
+      - name: Extract new project
         run: |
           sudo apt-get update
           sudo apt-get install -y unzip
           mkdir project
           unzip -q noor_alquran_android_project.zip -d project
-          cp -a project/. .
-          sed -i 's/j.data. ayahs/j.data.ayahs/' app/src/main/assets/index.html
+          cp project/build.gradle .
+          cp project/settings.gradle .
+          cp project/gradle.properties .
+          rm -rf app
+          cp -a project/app .
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -31,11 +34,10 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses
-
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Accept licenses and install SDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
